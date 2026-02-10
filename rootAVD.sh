@@ -284,11 +284,21 @@ create_fake_boot_img() {
 		generate_build_prop
 	fi
 
+	# Detect pagesize for fake boot header (ps16k images require 16K alignment)
+	PAGESIZE=4096
+	if [ -n "$AVDPATHWITHRDFFILE" ] && echo "$AVDPATHWITHRDFFILE" | grep -qi "ps16k"; then
+		PAGESIZE=16384
+	else
+		PZ=$(getconf PAGESIZE 2>/dev/null)
+		if [ -n "$PZ" ]; then
+			PAGESIZE=$PZ
+		fi
+	fi
+
 	echo "[*] Creating a fake Boot.img"
 	FBHI=$BASEDIR/fakebootheader.img
 	FBI=$SDCARD/fakeboot.img
 	RAMDISK_SZ="$(printf '%08x' $(stat -c%s $CPIO))"
-	PAGESIZE=2048
 	PAGESIZE_HEX="$(printf '%08x' $PAGESIZE)"
 
 	echo "[-] removing old $FBI"
